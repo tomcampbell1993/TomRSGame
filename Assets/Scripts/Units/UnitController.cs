@@ -24,7 +24,7 @@ public class UnitController : MonoBehaviour
         Tile targetTile = tileController.GetTile(xPosition, zPosition);
 
         Unit unitScript = unit.GetComponent<Unit>();
-        unitScript.Initialize(this, unitType, targetTile, 0.25f);
+        unitScript.Initialize(this, unitType, targetTile, 0.4f);
         unit.transform.position = targetTile.transform.position + Vector3.up;
         units.Add(unit);
     }

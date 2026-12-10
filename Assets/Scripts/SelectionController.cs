@@ -72,6 +72,7 @@ public class SelectionController : MonoBehaviour
             if (clickedUnit != null)
             {
                 selectedUnits.Add(clickedUnit);
+                clickedUnit.SetSelected(true);
             }
         }
     }
@@ -88,7 +89,9 @@ public class SelectionController : MonoBehaviour
             Vector3 unitScreenPosition = Camera.main.WorldToScreenPoint(unit.transform.position);
             if (unitScreenPosition.x < maxX && unitScreenPosition.x > minX && unitScreenPosition.y < maxY && unitScreenPosition.y > minY)
             {
-                selectedUnits.Add(unit.GetComponent<Unit>());
+                Unit selectedUnit = unit.GetComponent<Unit>();
+                selectedUnits.Add(selectedUnit);
+                selectedUnit.SetSelected(true);
             }
         }
     }
@@ -143,6 +146,10 @@ public class SelectionController : MonoBehaviour
 
     void DeSelect()
     {
+        foreach (Unit unit in selectedUnits)
+        {
+            unit.SetSelected(false);
+        }
         selectedUnits.Clear();
     }
 
