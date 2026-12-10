@@ -8,6 +8,8 @@ public class Unit : MonoBehaviour
     public float moveSpeed;
     public float unitRadius = 0.25f;
     public Tile currentTile;
+    public bool IsSelected { get; private set; }
+    public LineRenderer selectionIndicator;
     public List<Tile> currentPath = new List<Tile>();
     public Vector3 targetPoint;
     public Building targetBuilding;
@@ -41,11 +43,11 @@ public class Unit : MonoBehaviour
     {
         UpdateState();
 
-        if(unitState == UnitState.Moving)
+        if (unitState == UnitState.Moving)
         {
             List<Unit> collidingUnits = GetCollidingUnits();
 
-            foreach(Unit unit in collidingUnits)
+            foreach (Unit unit in collidingUnits)
             {
                 ResolveUnitCollisions(this, unit);
             }
@@ -75,6 +77,51 @@ public class Unit : MonoBehaviour
         this.currentTile = currentTile;
         currentTile.AddOccupyingUnit(this);
         this.unitRadius = unitRadius;
+        DefineSelectionIndicator();
+        selectionIndicator.enabled = false;
+    }
+
+    public void DefineSelectionIndicator()
+    {
+
+        int positionCount = 37;
+        selectionIndicator.positionCount = positionCount;
+        selectionIndicator.loop = true;
+        selectionIndicator.useWorldSpace = false;
+        selectionIndicator.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        Vector3 startPosition = new Vector3(0, 0, 0);
+        float scaleX = transform.lossyScale.x;
+        float scaleZ = transform.lossyScale.z;
+        for (int i = 0; i < positionCount; i++)
+        {
+            float angle = ((float)i / (positionCount - 1)) * Mathf.PI * 2f;
+
+            float x = Mathf.Cos(angle) * unitRadius / scaleX;
+            float y = Mathf.Sin(angle) * unitRadius / scaleZ;
+            Vector3 position = new Vector3(x, y, 0);
+            
+            if (i == 0)
+            {
+                startPosition = position;
+            }
+
+            if (i == positionCount - 1)
+            {
+                selectionIndicator.SetPosition(i, startPosition);
+            }
+            else
+            {
+                selectionIndicator.SetPosition(i, position);
+            }
+        }
+        
+
+    }
+
+    public void SetSelected(bool selected)
+    {
+        IsSelected = selected;
+        selectionIndicator.enabled = selected;
     }
 
     private void Movement()
